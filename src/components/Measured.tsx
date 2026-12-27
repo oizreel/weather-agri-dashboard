@@ -1,5 +1,5 @@
 import { Card } from './Card';
-import { climate, rainSystems, sumBetween, type Daily, type Sample } from '../lib/calc/rain';
+import { climate, covers, rainSystems, sumBetween, type Daily, type Sample } from '../lib/calc/rain';
 import { full, num } from '../lib/format';
 import type { StationRain } from '../lib/types';
 import type { Loaded } from '../lib/useData';
@@ -15,15 +15,16 @@ export function Measured({ rain, dryGap }: { rain: RainData; dryGap: number }) {
   const month = st ? sumBetween(series, Date.parse(`${today.slice(0, 7)}-01T00:00:00+02:00`) / 1000, now) : sumDays(`${today.slice(0, 7)}-01`);
   const seasonStart = `${Number(today.slice(5, 7)) >= 9 ? today.slice(0, 4) : Number(today.slice(0, 4)) - 1}-09-01`;
   const season = st ? sumBetween(series, st.from, now) : sumDays(seasonStart);
-  const seasonComplete = st ? st.complete : daily.some((d) => d.date === seasonStart);
+  const modelComplete = covers(daily, seasonStart, today);
+  const seasonComplete = st ? st.complete : modelComplete;
   // ההשוואה לממוצע תמיד מודל מול מודל, כדי לא להשוות תחנה לניתוח לאחור
   const cl = history && climate(history, today);
   const modelSeason = sumDays(seasonStart);
-  const pct = cl && cl.seasonToDateAvg > 0 && daily.some((d) => d.date === seasonStart) ? Math.round((modelSeason / cl.seasonToDateAvg) * 100) : null;
+  const pct = cl && cl.seasonToDateAvg > 0 && modelComplete ? Math.round((modelSeason / cl.seasonToDateAvg) * 100) : null;
   const tiles: [string, number | null][] = [
     ['שעה אחרונה', sumBetween(series, now - 3600, now)], ['6 שעות', sumBetween(series, now - 6 * 3600, now)],
     ['24 שעות', sumBetween(series, now - 24 * 3600, now)], ['72 שעות', sumBetween(series, now - 72 * 3600, now)],
-    ['מערכת אחרונה', system?.mm ?? null], ['החודש', series.length ? month : null],
+    ['מערכת אחרונה', system?.mm ?? null], ['החודש', st || covers(daily, `${today.slice(0, 7)}-01`, today) ? month : null],
   ];
   return (
     <Card title="גשם שהצטבר" kind={st ? 'observation' : 'estimate'} loading={!st && !model.length && station.loading}

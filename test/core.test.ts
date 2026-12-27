@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { climate, rainSystems, sumBetween } from '../src/lib/calc/rain';
+import { climate, covers, rainSystems, sumBetween } from '../src/lib/calc/rain';
 import { sprayProblems, irrigation } from '../src/lib/calc/agri';
 import { parseForecast } from '../src/lib/providers/openMeteo';
 import { DEFAULT_THRESHOLDS, type Day, type Hour } from '../src/lib/types';
@@ -14,6 +14,11 @@ describe('rain', () => {
   it('splits systems by the dry gap', () => {
     expect(rainSystems(s, 12).map((x) => x.mm)).toEqual([6, 2, 2]);
     expect(rainSystems(s, 24).map((x) => x.mm)).toEqual([10]);
+  });
+  it('rejects a date range with gaps', () => {
+    const d = [{ date: '2026-09-01', mm: 0 }, { date: '2026-09-02', mm: 1 }];
+    expect(covers(d, '2026-09-01', '2026-09-02')).toBe(true);
+    expect(covers(d, '2026-09-01', '2026-09-03')).toBe(false);
   });
   it('sums a half-open window', () => expect(sumBetween(s, H, 3 * H)).toBe(4));
   it('compares to date within past seasons only', () => {

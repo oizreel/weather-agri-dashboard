@@ -33,6 +33,13 @@ export const seasonStartYear = (date: string) => {
 };
 
 export interface Daily { date: string; mm: number | null }
+
+/** האם יש ערך לכל יום בטווח (כולל הקצוות). סכום חלקי לא מוצג כסכום מלא. */
+export function covers(daily: Daily[], from: string, to: string): boolean {
+  const have = new Set(daily.filter((d) => d.mm != null).map((d) => d.date));
+  for (let t = Date.parse(from); t <= Date.parse(to); t += 86400_000) if (!have.has(new Date(t).toISOString().slice(0, 10))) return false;
+  return true;
+}
 export interface Climate {
   seasons: number;
   /** ממוצע לכל חודש קלנדרי (1–12) */

@@ -25,7 +25,7 @@ export function Hourly({ fc, now, th }: { fc: Loaded<Forecast>; now: number; th:
   );
   return (
     <Card title="48 השעות הקרובות" kind="forecast" source="Open-Meteo" {...fc} actions={<button className="btn" onClick={() => setTable(!table)}>{table ? 'גרפים' : 'טבלה'}</button>}>
-      {table ? (
+      {!fc.data ? null : table ? (
         <div className="max-h-96 overflow-auto"><table className="w-full text-[13px] text-center">
           <thead><tr className="mut"><th>זמן</th><th>טמפ׳</th><th>גשם (מ״מ)</th><th>סיכוי</th><th>רוח</th></tr></thead>
           <tbody>{next.map((h) => <tr key={h.t} className="border-t border-[var(--line)]"><td>{full(h.t)}</td><td dir="ltr">{num(h.temp, 1)}°</td><td>{num(h.precip, 1)}</td><td>{num(h.prob)}%</td><td>{num(h.wind)}</td></tr>)}</tbody>
