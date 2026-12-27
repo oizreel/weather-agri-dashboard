@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: weather-agri-dashboard
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: HOST
+        value: 0.0.0.0
+      - key: APP_PASSWORD
+        sync: false
+      - key: IMS_TOKEN
+        sync: false
