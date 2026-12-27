@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+:root { --bg:#0a1120; --card:#111b2e; --card2:#17243b; --line:#233250; --ink:#eef3fb; --mut:#9fb0cb; --rain:#3b82f6; --temp:#e0701b; --agri:#22a55a; --wind:#0fa3b1; --bad:#f0605d; --warn:#f2b33d; color-scheme: dark; }
+:root[data-theme="light"] { --bg:#eef2f8; --card:#ffffff; --card2:#f4f7fb; --line:#dbe3ee; --ink:#0f1b30; --mut:#52627d; --rain:#2563eb; --temp:#b84e08; --agri:#15803d; --wind:#0b6f7a; --bad:#c02b29; --warn:#8a5a00; color-scheme: light; }
+
+body { margin:0; background:var(--bg); color:var(--ink); font-family:Heebo, system-ui, sans-serif; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:12px; min-width:0; }
+.btn { min-height:36px; padding:6px 14px; border-radius:10px; border:1px solid var(--line); background:var(--card2); color:var(--ink); font-size:13px; cursor:pointer; }
+.btn.on { background:var(--rain); border-color:var(--rain); color:#fff; }
+.field { min-height:36px; padding:6px 10px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:13px; }
+.mut { color:var(--mut); font-size:12px; }
+.kv { display:flex; justify-content:space-between; gap:8px; font-size:13px; border-bottom:1px solid var(--line); padding:6px 0; }
+.tile { background:var(--card2); border-radius:10px; padding:8px 12px; display:flex; flex-direction:column; min-width:0; }
+:root[data-theme="dark"] .leaflet-tile-pane .basemap { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.5); }
+.leaflet-container { background:var(--card2); font-family:inherit; }
+.recharts-cartesian-axis-tick text, .recharts-cartesian-axis-tick-value { fill:var(--mut) !important; stroke:none; font-size:11px; }
+.tooltip { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 10px; font-size:12px; direction:rtl; }

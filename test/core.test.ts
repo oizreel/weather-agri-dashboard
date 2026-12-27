@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import { climate, rainSystems, sumBetween } from '../src/lib/calc/rain';
+import { sprayProblems, irrigation } from '../src/lib/calc/agri';
+import { parseForecast } from '../src/lib/providers/openMeteo';
+import { DEFAULT_THRESHOLDS, type Day, type Hour } from '../src/lib/types';
+// @ts-expect-error מודול JS של השרת
+import { parseFeed, relevant } from '../server/warnings.mjs';
+// @ts-expect-error מודול JS של השרת
+import { imsTime, toHourly, nearest } from '../server/ims.mjs';
+
+const H = 3600;
+describe('rain', () => {
+  const s = [1, 2, 3, 20, 40].map((h) => ({ t: h * H, mm: 2 }));
+  it('splits systems by the dry gap', () => {
+    expect(rainSystems(s, 12).map((x) => x.mm)).toEqual([6, 2, 2]);
+    expect(rainSystems(s, 24).map((x) => x.mm)).toEqual([10]);
+  });
+  it('sums a half-open window', () => expect(sumBetween(s, H, 3 * H)).toBe(4));
+  it('compares to date within past seasons only', () => {
+    const c = climate([
+      { date: '2024-10-01', mm: 10 }, { date: '2025-01-05', mm: 50 },
+      { date: '2025-10-01', mm: 30 }, { date: '2026-12-01', mm: 999 },
+    ], '2026-12-27');
+    expect(c.seasons).toBe(2);
+    expect(c.seasonToDateAvg).toBe(20);
+    expect(c.monthAvg[1]).toBe(25);
+  });
+});
+
+describe('agri', () => {
+  const hour = (i: number, over: Partial<Hour> = {}) => ({ t: i * H, wind: 8, gust: 14, rh: 60, temp: 18, precip: 0, ...over }) as Hour;
+  const hours = Array.from({ length: 12 }, (_, i) => hour(i, i === 9 ? { precip: 1 } : {}));
+  it('rejects spraying before rain and reports missing data', () => {
+    expect(sprayProblems(hours, 0, DEFAULT_THRESHOLDS)).toEqual([]);
+    expect(sprayProblems(hours, 4, DEFAULT_THRESHOLDS)).toEqual(['גשם']);
+    expect(sprayProblems(hours, 11, DEFAULT_THRESHOLDS)).toBeNull();
+  });
+  it('advises irrigation on a deficit', () => {
+    const days = Array.from({ length: 14 }, () => ({ precip: 0, et0: 5 }) as Day);
+    expect(irrigation(days, 7).net).toBe(-70);
+  });
+});
+
+describe('providers', () => {
+  it('maps Open-Meteo series and keeps missing values as null', () => {
+    const f = parseForecast({ timezone: 'Asia/Jerusalem', elevation: -236, current: { time: 1 }, hourly: { time: [1], temperature_2m: [12] }, daily: { time: [1] } });
+    expect(f.hourly[0].temp).toBe(12);
+    expect(f.hourly[0].precip).toBeNull();
+  });
+  it('reads IMS time as winter time and sums 10-minute rain per hour', () => {
+    expect(imsTime('2026-07-01T12:00:00+03:00')).toBe(Date.parse('2026-07-01T10:00:00Z') / 1000);
+    const row = (m: string, value: number, status = 1) => ({ datetime: `2026-12-01T${m}:00+02:00`, channels: [{ name: 'Rain', value, status, valid: true }] });
+    expect(toHourly([row('10:10', 0.2), row('10:50', 0.3), row('11:00', 0.1), row('10:20', 9, 2)])).toEqual([{ t: Date.parse('2026-12-01T09:00:00Z') / 1000, mm: 0.6 }]);
+  });
+  it('picks the nearest station that measures rain', () => {
+    const st = (id: number, lat: number, rain: boolean) => ({ stationId: id, name: String(id), active: true, location: { latitude: lat, longitude: 35.5 }, monitors: rain ? [{ name: 'Rain', channelId: 1, active: true }] : [] });
+    expect(nearest([st(1, 32.56, false), st(2, 32.4, true), st(3, 31, true)], 32.56, 35.56).id).toBe(2);
+  });
+  it('keeps only active warnings whose polygon contains the place', () => {
+    const entry = (expires: string) => `<entry><cap:polygon>32,35 32,36 33,36 33,35</cap:polygon><cap:event>RAIN</cap:event><cap:expires>${expires}</cap:expires><cap:message_type>Alert</cap:message_type><cap:status>Actual</cap:status></entry>`;
+    const list = parseFeed(entry('2030-01-01T00:00:00Z') + entry('2000-01-01T00:00:00Z'));
+    expect(relevant(list, 32.5, 35.5, Date.now() / 1000)).toHaveLength(1);
+    expect(relevant(list, 31, 35.5, Date.now() / 1000)).toHaveLength(0);
+  });
+});
