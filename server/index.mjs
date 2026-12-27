@@ -32,7 +32,7 @@ createServer(async (req, res) => {
     res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
     res.end(body);
   } catch (e) {
-    if (url.pathname.startsWith('/api/')) send(e.status ?? 502, { error: e.message });
+    if (url.pathname.startsWith('/api/')) send(e.status ?? 502, { error: e.message === 'fetch failed' || e.name === 'TimeoutError' ? 'אין חיבור למקור הנתונים' : e.message });
     else { res.writeHead(404); res.end('not found'); }
   }
 }).listen(Number(process.env.PORT) || 8787, process.env.HOST || '127.0.0.1', function () {

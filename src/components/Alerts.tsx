@@ -1,6 +1,6 @@
 import { frostRisk, sprayWindows } from '../lib/calc/agri';
 import { sumBetween } from '../lib/calc/rain';
-import { full, num } from '../lib/format';
+import { dayMonth, full, num, weekday } from '../lib/format';
 import type { Loaded } from '../lib/useData';
 import type { Forecast, Thresholds, Warning } from '../lib/types';
 
@@ -20,7 +20,7 @@ export function Alerts({ fc, warnings, now, today, th }: { fc: Loaded<Forecast>;
     const gust = next.slice(0, 48).filter((h) => (h.gust ?? 0) >= th.gust);
     if (gust.length) items.push({ key: 'wind', color: 'var(--wind)', title: `משבים עד ${num(Math.max(...gust.map((h) => h.gust!)))} קמ״ש`, sub: `החל מ־${full(gust[0].t)}` });
     const frost = frostRisk(d.daily.slice(today, today + 7), th.frost);
-    if (frost.level === 'גבוה') items.push({ key: 'frost', color: 'var(--rain)', title: 'חשש לקרה', sub: `מינימום ${num(frost.min)}° ב־${full(frost.t!).split(' ').slice(0, 2).join(' ')}` });
+    if (frost.level === 'גבוה') items.push({ key: 'frost', color: 'var(--rain)', title: 'חשש לקרה', sub: `מינימום ${num(frost.min)}° ב־${weekday(frost.t!)} ${dayMonth(frost.t!)}` });
     const hot = d.daily.slice(today, today + 7).find((x) => (x.appMax ?? -99) >= th.heat);
     if (hot) items.push({ key: 'heat', color: 'var(--temp)', title: 'עומס חום', sub: `טמפרטורה מורגשת עד ${num(hot.appMax)}°` });
     const w = sprayWindows(d.hourly, d.daily, now, th).find((x) => x.start < now + 86400);

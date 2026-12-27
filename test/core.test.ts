@@ -39,6 +39,10 @@ describe('agri', () => {
     const days = Array.from({ length: 14 }, () => ({ precip: 0, et0: 5 }) as Day);
     expect(irrigation(days, 7).net).toBe(-70);
   });
+  it('does not guess when data is missing', () => {
+    const days = Array.from({ length: 14 }, (_, i) => ({ precip: i === 3 ? null : 0, et0: 5 }) as Day);
+    expect(irrigation(days, 7).net).toBeNull();
+  });
 });
 
 describe('providers', () => {

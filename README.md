@@ -8,8 +8,7 @@
 
 ```bash
 npm install
-npm run build
-npm start          # http://localhost:8787
+npm run app        # בונה ומפעיל: http://localhost:8787
 ```
 
 לפיתוח: `npm run server` בחלון אחד ו-`npm run dev` בחלון שני. בדיקות: `npm test`.

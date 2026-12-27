@@ -2,17 +2,17 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Alerts } from './components/Alerts';
 import { Current } from './components/Current';
 import { Header } from './components/Header';
-import { Hourly } from './components/Hourly';
 import { Measured, type RainData } from './components/Measured';
 import { Settings } from './components/Settings';
 import { TenDays } from './components/TenDays';
-import { Wind } from './components/Wind';
 import { seasonStartYear, type Daily } from './lib/calc/rain';
 import { isoDate, setZone } from './lib/format';
 import { fetchDailyRain, fetchForecast, fetchStationRain, fetchWarnings } from './lib/providers';
 import { DEFAULT_THRESHOLDS, type Place } from './lib/types';
 import { useData, useStored } from './lib/useData';
 
+const Hourly = lazy(() => import('./components/Hourly').then((m) => ({ default: m.Hourly })));
+const Wind = lazy(() => import('./components/Wind').then((m) => ({ default: m.Wind })));
 const RadarMap = lazy(() => import('./components/RadarMap'));
 const Agri = lazy(() => import('./components/Agri'));
 const History = lazy(() => import('./components/History'));
@@ -71,13 +71,13 @@ export default function App() {
             <Alerts fc={fc} warnings={warnings} now={now} today={todayIndex} th={th} />
             <div className="grid gap-3 xl:grid-cols-[300px_minmax(0,1fr)_300px]">
               <Current fc={fc} today={todayIndex} />
-              <RadarMap place={place} />
+              <Suspense fallback={<div className="card mut">טוען מפה…</div>}><RadarMap place={place} station={station.data?.station} /></Suspense>
               <Measured rain={rain} dryGap={th.dryGap} />
             </div>
-            <Hourly fc={fc} now={now} th={th} />
+            <Suspense fallback={<div className="card mut">טוען גרף…</div>}><Hourly fc={fc} now={now} th={th} /></Suspense>
             <div className="grid gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
               <TenDays fc={fc} today={todayIndex} />
-              <Wind fc={fc} now={now} th={th} />
+              <Suspense fallback={<div className="card mut">טוען…</div>}><Wind fc={fc} now={now} th={th} /></Suspense>
             </div>
           </>
         )}

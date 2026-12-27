@@ -4,11 +4,11 @@ import { Card } from './Card';
 import { fetchRadar, fetchRainGrid } from '../lib/providers';
 import { useData } from '../lib/useData';
 import { hhmm } from '../lib/format';
-import type { Place } from '../lib/types';
+import type { Place, Station } from '../lib/types';
 
 const colour = (mm: number) => (mm < 1 ? '#60a5fa' : mm < 4 ? '#2563eb' : mm < 8 ? '#7c3aed' : '#c026d3');
 
-export default function RadarMap({ place }: { place: Place }) {
+export default function RadarMap({ place, station }: { place: Place; station?: Station }) {
   const radar = useData('radar', 5 * 60_000, fetchRadar);
   const grid = useData(`grid:${place.id}`, 3600_000, () => fetchRainGrid(place));
   const box = useRef<HTMLDivElement>(null);
@@ -44,6 +44,13 @@ export default function RadarMap({ place }: { place: Place }) {
     marker.current = L.circleMarker([place.lat, place.lon], { radius: 7, color: '#fff', weight: 2, fillColor: '#e0701b', fillOpacity: 1 })
       .addTo(m).bindTooltip(place.name, { permanent: true, direction: 'right' });
   }, [place]);
+
+  useEffect(() => {
+    if (!station) return;
+    const mark = L.circleMarker([station.lat, station.lon], { radius: 6, color: '#fff', weight: 2, fillColor: '#22a55a', fillOpacity: 1 })
+      .addTo(map.current!).bindTooltip(`תחנת מדידה: ${station.name} (${station.distanceKm} ק״מ)`);
+    return () => { mark.remove(); };
+  }, [station?.id, station?.distanceKm]);
 
   useEffect(() => {
     const m = map.current!;

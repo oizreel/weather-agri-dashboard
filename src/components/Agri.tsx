@@ -13,16 +13,18 @@ export default function Agri({ fc, now, today, th }: { fc: Loaded<Forecast>; now
   const day = d.daily[today];
   const frost = frostRisk(d.daily.slice(today, today + 7), th.frost);
   const fungal = fungalRisk(d.hourly.slice(Math.max(0, i - 48), i + 24));
-  const heat = Math.max(...d.daily.slice(today, today + 7).map((x) => x.appMax ?? -99));
+  const felt = d.daily.slice(today, today + 7).flatMap((x) => (x.appMax == null ? [] : [x.appMax]));
+  const heat = felt.length ? Math.max(...felt) : null;
+  const heatLevel = heat == null ? 'לא ידוע' : heat >= th.heat ? 'גבוה' : heat >= th.heat - 5 ? 'בינוני' : 'נמוך';
   const bal = irrigation(d.daily, today);
   const windows = sprayWindows(d.hourly, d.daily, now, th).filter((w) => w.start < now + 5 * 86400);
-  const level = (l: string) => (l === 'גבוה' ? 'var(--bad)' : l === 'בינוני' ? 'var(--warn)' : 'var(--agri)');
+  const level = (l: string) => (l === 'גבוה' ? 'var(--bad)' : l === 'בינוני' ? 'var(--warn)' : l === 'לא ידוע' ? 'var(--mut)' : 'var(--agri)');
   const tiles: [string, string, string, string][] = [
     ['ET₀ היום', `${num(day?.et0, 1)} מ״מ`, 'FAO-56', 'var(--agri)'],
     ['קרינה סולארית', `${num(h?.radiation)} W/m²`, 'בשעה הקרובה', 'var(--ink)'],
     ['מדד UV', num(h?.uv, 1), `מרבי היום ${num(day?.uvMax, 1)}`, 'var(--ink)'],
     ['סיכון לקרה', frost.level, `מינימום ${num(frost.min, 1)}° ב־7 ימים`, level(frost.level)],
-    ['עומס חום', heat >= th.heat ? 'גבוה' : heat >= th.heat - 5 ? 'בינוני' : 'נמוך', `מורגש מרבי ${num(heat)}°`, level(heat >= th.heat ? 'גבוה' : heat >= th.heat - 5 ? 'בינוני' : 'נמוך')],
+    ['עומס חום', heatLevel, `מורגש מרבי ${num(heat)}°`, level(heatLevel)],
     ['מחלות פטרייתיות', fungal.level, `${fungal.wetHours} שעות לחות ב־72 שעות`, level(fungal.level)],
   ];
   const balance = d.daily.slice(today, today + 7).map((x) => ({ t: x.t, rain: x.precip, et0: x.et0 }));

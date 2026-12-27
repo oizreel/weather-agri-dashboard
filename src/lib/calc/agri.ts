@@ -47,12 +47,13 @@ export function frostRisk(days: Day[], threshold: number): { level: Level; min: 
   return { level: low.tmin! <= threshold ? 'גבוה' : low.tmin! <= threshold + 2 ? 'בינוני' : 'נמוך', min: low.tmin, t: low.t };
 }
 
-export interface Balance { rain: number; et0: number; net: number; advice: string }
+export interface Balance { rain: number | null; et0: number | null; net: number | null; advice: string }
 /** מאזן גשם–ET₀ של 7 ימים אחורה ו-7 קדימה (מקדם גידול 1). */
 export function irrigation(days: Day[], todayIndex: number): Balance {
   const range = days.slice(Math.max(0, todayIndex - 7), todayIndex + 7);
-  const rain = range.reduce((a, d) => a + (d.precip ?? 0), 0);
-  const et0 = range.reduce((a, d) => a + (d.et0 ?? 0), 0);
+  if (!range.length || range.some((d) => d.precip == null || d.et0 == null)) return { rain: null, et0: null, net: null, advice: 'חסרים נתונים להערכה' };
+  const rain = range.reduce((a, d) => a + d.precip!, 0);
+  const et0 = range.reduce((a, d) => a + d.et0!, 0);
   const net = rain - et0;
   const advice = net >= -5 ? 'כנראה אין צורך' : net >= -20 ? 'כדאי לבדוק את הקרקע' : 'כנראה נדרשת השקיה';
   return { rain: Math.round(rain * 10) / 10, et0: Math.round(et0 * 10) / 10, net: Math.round(net * 10) / 10, advice };
