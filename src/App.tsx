@@ -20,6 +20,8 @@ const History = lazy(() => import('./components/History'));
 const YARDENA: Place = { id: '293232', name: 'ירדנה', region: 'עמק המעיינות, ישראל', lat: 32.56553, lon: 35.56458 };
 const TABS = ['סקירה כללית', 'חקלאות', 'נתונים היסטוריים'];
 const DAY = 86400_000;
+/** פרסום סטטי (GitHub Pages): אין שרת, ולכן אין תחנת IMS ואין פיד אזהרות. */
+const STATIC = import.meta.env.VITE_STATIC === '1';
 
 export default function App() {
   const [place, setPlace] = useStored<Place>('pref:place', YARDENA);
@@ -45,8 +47,8 @@ export default function App() {
   const until = isoDate(now - 6 * 86400);
   const current = useData(until >= `${season}-09-01` ? `season:${place.id}:${season}` : null, 6 * 3600_000, () => fetchDailyRain(place, `${season}-09-01`, until));
   const seasonStart = `${season}-09-01`;
-  const station = useData(`ims:${place.id}:${season}`, 10 * 60_000, () => fetchStationRain(place, seasonStart));
-  const warnings = useData(`warn:${place.id}`, 10 * 60_000, () => fetchWarnings(place));
+  const station = useData(STATIC ? null : `ims:${place.id}:${season}`, 10 * 60_000, () => fetchStationRain(place, seasonStart));
+  const warnings = useData(STATIC ? null : `warn:${place.id}`, 10 * 60_000, () => fetchWarnings(place));
 
   const byDate = new Map<string, number | null>((current.data ?? []).map((d) => [d.date, d.mm]));
   fc.data?.daily.forEach((d) => { const date = isoDate(d.t); if (date <= today && date >= seasonStart && d.precip != null) byDate.set(date, d.precip); });
@@ -69,6 +71,7 @@ export default function App() {
         {tab === 0 && (
           <>
             <Alerts fc={fc} warnings={warnings} now={now} today={todayIndex} th={th} />
+            {STATIC && <div className="mut">בגרסה המקוונת אין אזהרות רשמיות ואין מדידות תחנה. <a className="underline" href="https://ims.gov.il/he/IMSwarnings" target="_blank" rel="noreferrer">לאזהרות באתר השירות המטאורולוגי</a></div>}
             <div className="grid gap-3 xl:grid-cols-[300px_minmax(0,1fr)_300px]">
               <Current fc={fc} today={todayIndex} />
               <Suspense fallback={<div className="card mut">טוען מפה…</div>}><RadarMap place={place} station={station.data?.station} /></Suspense>
@@ -85,7 +88,7 @@ export default function App() {
         {tab === 2 && <History rain={rain} dryGap={th.dryGap} />}
       </Suspense>
       <Settings value={th} onChange={setTh} />
-      <footer className="mut">נתוני מזג אוויר: <a className="underline" href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) · מכ״ם: <a className="underline" href="https://www.rainviewer.com/">RainViewer</a> · אזהרות: IMS דרך MeteoAlarm (CC BY 4.0) · מפה: © OpenStreetMap. לשימוש אישי בלבד.</footer>
+      <footer className="mut">נתוני מזג אוויר: <a className="underline" href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) · מכ״ם: <a className="underline" href="https://www.rainviewer.com/">RainViewer</a> {!STATIC && '· אזהרות: IMS דרך MeteoAlarm (CC BY 4.0) '}· מפה: © OpenStreetMap. לשימוש אישי בלבד.</footer>
     </div>
   );
 }

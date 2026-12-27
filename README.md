@@ -14,6 +14,12 @@ npm run app        # בונה ומפעיל: http://localhost:8787
 לפיתוח: `npm run server` בחלון אחד ו-`npm run dev` בחלון שני. בדיקות: `npm test`.
 לגישה מהטלפון באותה רשת: `HOST=0.0.0.0 npm start` (אין הגנת סיסמה, לא לחשוף לאינטרנט).
 
+## גרסה מקוונת (GitHub Pages)
+
+כל דחיפה ל-`main` מפרסמת את https://oizreel.github.io/weather-agri-dashboard/
+(נדרש: מאגר ציבורי בחשבון חינמי, ו-Settings ← Pages ← Source: GitHub Actions).
+בגרסה זו אין שרת, ולכן אין אזהרות רשמיות ואין מדידות תחנה.
+
 ## מדידות תחנה (IMS)
 
 בקשו טוקן ב-`ims@ims.gov.il`, העתיקו את `.env.example` ל-`.env` והדביקו ב-`IMS_TOKEN`.
