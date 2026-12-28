@@ -55,7 +55,7 @@ export default function Agri({ fc, now, today, th }: { fc: Loaded<Forecast>; now
         </Card>
         <Card title="לחות קרקע (נפחית)" kind="estimate" at={fc.at} source="אינו תחליף לחיישן בשטח">
           {([['0–1 ס״מ', h?.sm0], ['1–3 ס״מ', h?.sm1], ['3–9 ס״מ', h?.sm3], ['9–27 ס״מ', h?.sm9], ['27–81 ס״מ', h?.sm27]] as const).map(([k, v]) => (
-            <div key={k} className="flex gap-2 items-center text-[13px]"><span className="mut w-16">{k}</span><div className="flex-1 h-2 rounded-full bg-[var(--card2)]"><div className="h-full rounded-full bg-[var(--agri)]" style={{ width: `${Math.min(100, (v ?? 0) * 200)}%` }} /></div><b>{v == null ? '—' : `${num(v * 100)}%`}</b></div>
+            <div key={k} className="flex gap-2 items-center text-[13px]"><span className="mut w-16">{k}</span><div className="flex-1 h-2 rounded-full bg-[var(--card2)]"><div className="h-full rounded-full bg-[var(--agri)]" style={{ width: `${Math.min(100, (v ?? 0) * 100)}%` }} /></div><b>{v == null ? '—' : `${num(v * 100)}%`}</b></div>
           ))}
         </Card>
         <Card title="גשם מול התאדות (ET₀)" kind="forecast" className="xl:col-span-2" at={fc.at}>
@@ -67,7 +67,7 @@ export default function Agri({ fc, now, today, th }: { fc: Loaded<Forecast>; now
           </ResponsiveContainer></div>
           <span className="mut"><b style={{ color: 'var(--rain)' }}>■</b> גשם <b style={{ color: 'var(--agri)' }}>■</b> ET₀</span>
           <span className="text-[13px]">14 יום (7 אחורה, 7 קדימה): גשם {num(bal.rain)} מ״מ, ET₀ {num(bal.et0)} מ״מ, מאזן <b dir="ltr">{num(bal.net)}</b> מ״מ</span>
-          <span className="text-[13px]">הערכת השקיה: <b style={{ color: 'var(--agri)' }}>{bal.advice}</b> <span className="mut">(מקדם גידול 1; יש לאמת בבדיקת קרקע)</span></span>
+          <span className="text-[13px]">הערכת השקיה: <b style={{ color: bal.net == null ? 'var(--mut)' : bal.net >= -5 ? 'var(--agri)' : 'var(--warn)' }}>{bal.advice}</b> <span className="mut">(מקדם גידול 1; יש לאמת בבדיקת קרקע)</span></span>
         </Card>
       </div>
     </div>

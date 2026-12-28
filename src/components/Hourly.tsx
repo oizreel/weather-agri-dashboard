@@ -40,7 +40,7 @@ export function Hourly({ fc, now, th }: { fc: Loaded<Forecast>; now: number; th:
       {next.length > 0 && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
           {[['גשם צפוי ב־24 שעות', `${num(sumBetween(samples, now, now + 86400), 1)} מ״מ`], ['ב־48 שעות', `${num(sumBetween(samples, now, now + 2 * 86400), 1)} מ״מ`], ['בשבוע', `${num(week)} מ״מ`],
-            ['הגשם הבא (משוער)', coming ? `${coming.start <= now ? 'כעת' : full(coming.start)} – ${full(coming.end)}` : `לא צפוי (${WET} מ״מ ומעלה)`]].map(([k, v]) => (
+            ['הגשם הבא (משוער)', coming ? `${coming.start <= now ? 'כעת' : full(coming.start)} – ${full(coming.end)} · ${num(coming.mm, 1)} מ״מ${samples.some((x) => x.t > coming.start && x.t <= coming.end && x.mm < WET) ? ', לסירוגין' : ''}` : `לא צפוי (${WET} מ״מ ומעלה)`]].map(([k, v]) => (
             <div key={k} className="tile"><span className="mut">{k}</span><b className="text-base">{v}</b></div>
           ))}
         </div>
