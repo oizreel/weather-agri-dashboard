@@ -4,10 +4,10 @@ import { full, num } from '../lib/format';
 import type { StationRain } from '../lib/types';
 import type { Loaded } from '../lib/useData';
 
-export interface RainData { station: Loaded<StationRain>; model: Sample[]; daily: Daily[]; history?: Daily[]; historyError?: string; today: string; now: number }
+export interface RainData { station: Loaded<StationRain>; model: Sample[]; daily: Daily[]; history?: Daily[]; historyError?: string; loading: boolean; today: string; now: number }
 
 export function Measured({ rain, dryGap }: { rain: RainData; dryGap: number }) {
-  const { station, model, daily, history, today, now } = rain;
+  const { station, model, daily, history, loading, today, now } = rain;
   const st = station.data;
   const series: Sample[] = st ? st.hours : model;
   const system = rainSystems(series.filter((x) => x.t <= now), dryGap).at(-1);
@@ -39,7 +39,7 @@ export function Measured({ rain, dryGap }: { rain: RainData; dryGap: number }) {
       </div>
       {system && <span className="mut">מערכת אחרונה: {full(system.start)} – {full(system.end)} (הפרדה: {dryGap} שעות ללא גשם)</span>}
       {!system && series.length > 0 && <span className="mut">לא זוהתה מערכת גשם בטווח הנתונים</span>}
-      <span className="text-[13px]">העונה: <b>{seasonComplete ? `${num(season, 1)} מ״מ` : 'חסרים נתונים'}</b></span>
+      <span className="text-[13px]">העונה: <b>{seasonComplete ? `${num(season, 1)} מ״מ` : loading ? 'טוען…' : 'חסרים נתונים'}</b></span>
       {pct != null ? (
         <>
           <span className="text-[13px]">מול הממוצע לתאריך: <b>{pct}%</b> <span className="mut">(מודל: {num(modelSeason)} מול {num(cl!.seasonToDateAvg)} מ״מ, {cl!.seasons} עונות)</span></span>

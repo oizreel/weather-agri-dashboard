@@ -56,7 +56,7 @@ export default function App() {
   const model = fc.data?.hourly.filter((h) => h.precip != null && h.t <= now).map((h) => ({ t: h.t, mm: h.precip! })) ?? [];
   if (fc.data) byDate.set(today, model.filter((s) => isoDate(s.t - 1) === today).reduce((a, s) => a + s.mm, 0));
   const daily: Daily[] = [...byDate].map(([date, mm]) => ({ date, mm })).sort((a, b) => a.date.localeCompare(b.date));
-  const rain: RainData = { station, model, daily, history: history.data, historyError: history.error, today, now };
+  const rain: RainData = { station, model, daily, history: history.data, historyError: history.error, loading: fc.loading || current.loading, today, now };
 
   const toggleFavorite = () => setFavorites(favorites.some((f) => f.id === place.id) ? favorites.filter((f) => f.id !== place.id) : [...favorites, place]);
   const refresh = () => [fc, history, current, station, warnings].forEach((x) => x.reload());
