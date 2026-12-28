@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { lastLight } from '../src/lib/calc/sun';
 import { climate, covers, rainSystems, sumBetween } from '../src/lib/calc/rain';
 import { sprayProblems, irrigation } from '../src/lib/calc/agri';
 import { parseForecast } from '../src/lib/providers/openMeteo';
@@ -70,5 +71,16 @@ describe('providers', () => {
     const list = parseFeed(entry('2030-01-01T00:00:00Z') + entry('2000-01-01T00:00:00Z'));
     expect(relevant(list, 32.5, 35.5, Date.now() / 1000)).toHaveLength(1);
     expect(relevant(list, 31, 35.5, Date.now() / 1000)).toHaveLength(0);
+  });
+});
+
+describe('lastLight', () => {
+  it('ends civil twilight about 26–30 minutes after sunset in Yardena', () => {
+    for (const [sunset, min, max] of [['2026-12-28T14:39:00Z', 26, 29], ['2027-06-21T16:49:00Z', 27, 31]] as const) {
+      const s = Date.parse(sunset) / 1000;
+      const minutes = (lastLight(s, 32.57)! - s) / 60;
+      expect(minutes).toBeGreaterThan(min);
+      expect(minutes).toBeLessThan(max);
+    }
   });
 });

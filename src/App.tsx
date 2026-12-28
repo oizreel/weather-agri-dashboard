@@ -73,7 +73,7 @@ export default function App() {
             <Alerts fc={fc} warnings={warnings} now={now} today={todayIndex} th={th} />
             {STATIC && <div className="mut">בגרסה המקוונת אין אזהרות רשמיות ואין מדידות תחנה. <a className="underline" href="https://ims.gov.il/he/IMSwarnings" target="_blank" rel="noreferrer">לאזהרות באתר השירות המטאורולוגי</a></div>}
             <div className="grid gap-3 xl:grid-cols-[300px_minmax(0,1fr)_300px]">
-              <Current fc={fc} today={todayIndex} />
+              <Current fc={fc} today={todayIndex} lat={place.lat} />
               <Suspense fallback={<div className="card mut">טוען מפה…</div>}><RadarMap place={place} station={station.data?.station} /></Suspense>
               <Measured rain={rain} dryGap={th.dryGap} />
             </div>

@@ -1,4 +1,5 @@
 import { Card } from './Card';
+import { lastLight } from '../lib/calc/sun';
 import { compass, hhmm, num } from '../lib/format';
 import type { Loaded } from '../lib/useData';
 import type { Forecast } from '../lib/types';
@@ -16,8 +17,9 @@ export function describe(code: number | null): [string, string] {
   return ['סופת רעמים', '⛈️'];
 }
 
-export function Current({ fc, today }: { fc: Loaded<Forecast>; today: number }) {
+export function Current({ fc, today, lat }: { fc: Loaded<Forecast>; today: number; lat: number }) {
   const c = fc.data?.current, d = fc.data?.daily[today];
+  const dusk = d?.sunset ? lastLight(d.sunset, lat) : null;
   const [text, icon] = describe(c?.code ?? null);
   return (
     <Card title="עכשיו" kind="estimate" source="Open-Meteo" {...fc}>
@@ -30,7 +32,7 @@ export function Current({ fc, today }: { fc: Loaded<Forecast>; today: number }) 
           <span className="text-sm">{text} · מורגש <b dir="ltr">{num(c.apparent, 1)}°</b></span>
           <span className="text-sm">מינימום <b dir="ltr">{num(d?.tmin)}°</b> · מקסימום <b dir="ltr">{num(d?.tmax)}°</b></span>
           <div>
-            {([['לחות יחסית', `${num(c.rh)}%`], ['עננות', `${num(c.cloud)}%`], ['לחץ ברומטרי', `${num(c.pressure)} hPa`], ['נקודת טל', `${num(c.dew, 1)}°`], ['רוח', `${num(c.wind)} קמ״ש ${compass(c.windDir)}`], ['זריחה', d?.sunrise ? hhmm(d.sunrise) : '—'], ['שקיעה', d?.sunset ? hhmm(d.sunset) : '—']] as const).map(([k, v]) => (
+            {([['לחות יחסית', `${num(c.rh)}%`], ['עננות', `${num(c.cloud)}%`], ['לחץ ברומטרי', `${num(c.pressure)} hPa`], ['נקודת טל', `${num(c.dew, 1)}°`], ['רוח', `${num(c.wind)} קמ״ש ${compass(c.windDir)}`], ['זריחה', d?.sunrise ? hhmm(d.sunrise) : '—'], ['שקיעה', d?.sunset ? hhmm(d.sunset) : '—'], ['אור אחרון', dusk ? hhmm(dusk) : '—']] as const).map(([k, v]) => (
               <div key={k} className="kv"><span className="mut">{k}</span><b dir="auto">{v}</b></div>
             ))}
           </div>
