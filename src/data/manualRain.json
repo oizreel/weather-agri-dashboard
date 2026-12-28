@@ -1,0 +1,8 @@
+{
+  "placeId": "293232",
+  "station": "תחנת ירדנה",
+  "source": "אפליקציית Israel Meteorology (Envitech), הוזן ידנית מצילום מסך",
+  "days": [
+    { "date": "2026-12-28", "mm": 14.4, "asOf": "20:20" }
+  ]
+}
