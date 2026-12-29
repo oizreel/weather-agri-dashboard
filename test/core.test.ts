@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { summarize } from '../src/lib/calc/manual';
 import { lastLight } from '../src/lib/calc/sun';
 import { climate, covers, rainSystems, sumBetween } from '../src/lib/calc/rain';
 import { sprayProblems, irrigation } from '../src/lib/calc/agri';
@@ -82,5 +83,13 @@ describe('lastLight', () => {
       expect(minutes).toBeGreaterThan(min);
       expect(minutes).toBeLessThan(max);
     }
+  });
+});
+
+describe('summarize manual readings', () => {
+  it('totals by month, separates suspect days and counts gaps', () => {
+    const s = summarize([{ date: '2026-11-01', mm: 2, missing: 1 }, { date: '2026-10-30', mm: 5 }, { date: '2026-11-02', mm: 0 }], { '2026-10-30': 'x' });
+    expect(s.months.map((m) => [m.month, m.mm])).toEqual([['2026-10', 5], ['2026-11', 2]]);
+    expect([s.total, s.suspect, s.gaps, s.missing, s.rainy.length]).toEqual([7, 5, 1, 1, 2]);
   });
 });
