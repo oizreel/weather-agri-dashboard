@@ -19,7 +19,8 @@ export function Manual({ placeId }: { placeId: string }) {
     <div className="tile text-[13px]">
       <b>מדידת תחנה (הוזנה ידנית) · {data.station}</b>
       <span className="mut text-[12px]">מ־{dm(s.first.date)} עד {dm(last.date)}{last.asOf ? ` בשעה ${last.asOf}` : ''}</span>
-      <span>סה״כ: <b className="text-[20px]" style={{ color: 'var(--rain)' }}>{num(s.total, 1)} מ״מ</b></span>
+      <span>סה״כ העונה (מ־{dm(data.noRainBefore.from)}): <b className="text-[20px]" style={{ color: 'var(--rain)' }}>{num(s.total, 1)} מ״מ</b></span>
+      <span className="mut text-[12px]">{data.noRainBefore.note}</span>
       {s.months.map((m) => <Row key={m.month} label={MONTHS[Number(m.month.slice(5)) - 1]} mm={m.mm} />)}
       <span className="mut">ימי הגשם האחרונים:</span>
       {s.rainy.slice(0, 5).map((d) => <Row key={d.date} label={`${dm(d.date)}${d.asOf ? ` (עד ${d.asOf})` : ''}${suspects[d.date] ? ' ⚠' : ''}`} mm={d.mm} />)}
