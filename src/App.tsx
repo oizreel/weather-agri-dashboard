@@ -75,7 +75,7 @@ export default function App() {
             <div className="grid gap-3 xl:grid-cols-[300px_minmax(0,1fr)_300px]">
               <Current fc={fc} today={todayIndex} lat={place.lat} />
               <Suspense fallback={<div className="card mut">טוען מפה…</div>}><RadarMap place={place} station={station.data?.station} /></Suspense>
-              <Measured rain={rain} dryGap={th.dryGap} placeId={place.id} />
+              <Measured rain={rain} dryGap={th.dryGap} />
             </div>
             <Suspense fallback={<div className="card mut">טוען גרף…</div>}><Hourly fc={fc} now={now} th={th} /></Suspense>
             <div className="grid gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">

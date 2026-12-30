@@ -1,5 +1,4 @@
 import { Card } from './Card';
-import { Manual } from './Manual';
 import { climate, covers, rainSystems, sumBetween, type Daily, type Sample } from '../lib/calc/rain';
 import { full, num } from '../lib/format';
 import type { StationRain } from '../lib/types';
@@ -7,7 +6,7 @@ import type { Loaded } from '../lib/useData';
 
 export interface RainData { station: Loaded<StationRain>; model: Sample[]; daily: Daily[]; history?: Daily[]; historyError?: string; loading: boolean; today: string; now: number }
 
-export function Measured({ rain, dryGap, placeId }: { rain: RainData; dryGap: number; placeId: string }) {
+export function Measured({ rain, dryGap }: { rain: RainData; dryGap: number }) {
   const { station, model, daily, history, loading, today, now } = rain;
   const st = station.data;
   const series: Sample[] = st ? st.hours : model;
@@ -35,7 +34,6 @@ export function Measured({ rain, dryGap, placeId }: { rain: RainData; dryGap: nu
       ) : (
         <div className="tile mut">אין כרגע מדידת תחנה{station.error ? ` (${station.error})` : ''}. הערכים הם אומדן מודל לנקודת היישוב.</div>
       )}
-      <Manual placeId={placeId} />
       <div className="grid grid-cols-2 gap-2">
         {tiles.map(([k, v]) => <div key={k} className="tile"><span className="mut">{k}</span><b className="text-[22px]" style={{ color: 'var(--rain)' }}>{num(series.length ? v : null, 1)} <small className="text-xs">מ״מ</small></b></div>)}
       </div>
