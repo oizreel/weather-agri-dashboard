@@ -88,6 +88,7 @@ export default function App() {
         {tab === 2 && <History rain={rain} dryGap={th.dryGap} />}
       </Suspense>
       <Settings value={th} onChange={setTh} />
+      {!STATIC && <div className="text-[13px]">חלק מהנתונים מקורם בשירות המטאורולוגי (שמ״ט). השמ״ט אינו נושא באחריות כלשהי למידע או לשימוש בו, ואינו צד לפרסומו.</div>}
       <footer className="mut">נתוני מזג אוויר: <a className="underline" href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) · מכ״ם: <a className="underline" href="https://www.rainviewer.com/">RainViewer</a> {!STATIC && '· אזהרות: IMS דרך MeteoAlarm (CC BY 4.0) '}· מפה: © OpenStreetMap. לשימוש אישי בלבד.</footer>
     </div>
   );

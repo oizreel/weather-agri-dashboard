@@ -29,7 +29,7 @@ export function Measured({ rain, dryGap, placeId }: { rain: RainData; dryGap: nu
   ];
   return (
     <Card title="גשם שהצטבר" kind={st ? 'observation' : 'estimate'} loading={!st && !model.length && station.loading}
-      source={st ? 'השירות המטאורולוגי הישראלי' : 'Open-Meteo (מודל, לא מד גשם)'} at={st ? st.updatedAt * 1000 : undefined}>
+      source={st ? 'מקור: השירות המטאורולוגי (שמ"ט)' : 'Open-Meteo (מודל, לא מד גשם)'} at={st ? st.updatedAt * 1000 : undefined}>
       {st ? (
         <div className="tile text-[12px]"><b>{st.station.name}</b><span className="mut">{st.station.distanceKm} ק״מ מהיישוב · מדידה אחרונה {full(st.updatedAt)}{st.complete ? '' : ' · חלק מהחודשים חסרים'}</span></div>
       ) : (
