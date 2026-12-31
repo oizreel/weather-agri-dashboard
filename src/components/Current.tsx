@@ -33,7 +33,7 @@ export function Current({ fc, today, lat }: { fc: Loaded<Forecast>; today: numbe
           <span className="text-sm">{text} · מורגש <b dir="ltr">{num(c.apparent, 1)}°</b></span>
           <span className="text-sm">מינימום <b dir="ltr">{num(d?.tmin)}°</b> · מקסימום <b dir="ltr">{num(d?.tmax)}°</b></span>
           <div>
-            {([['לחות יחסית', `${num(c.rh)}%`], ['עננות', `${num(c.cloud)}%`], ['לחץ ברומטרי', `${num(c.pressure)} hPa`], ['נקודת טל', `${num(c.dew, 1)}°`], ['רוח', `${num(c.wind)} קמ״ש ${compass(c.windDir)}`], ['אור ראשון', dawn ? hhmm(dawn) : '—'], ['זריחה', d?.sunrise ? hhmm(d.sunrise) : '—'], ['שקיעה', d?.sunset ? hhmm(d.sunset) : '—'], ['אור אחרון', dusk ? hhmm(dusk) : '—']] as const).map(([k, v]) => (
+            {([['לחות יחסית', `${num(c.rh)}%`], ['עננות', `${num(c.cloud)}%`], ['רוח', `${num(c.wind)} קמ״ש ${compass(c.windDir)}`], ['אור ראשון', dawn ? hhmm(dawn) : '—'], ['זריחה', d?.sunrise ? hhmm(d.sunrise) : '—'], ['שקיעה', d?.sunset ? hhmm(d.sunset) : '—'], ['אור אחרון', dusk ? hhmm(dusk) : '—']] as const).map(([k, v]) => (
               <div key={k} className="kv"><span className="mut">{k}</span><b dir="auto">{v}</b></div>
             ))}
           </div>

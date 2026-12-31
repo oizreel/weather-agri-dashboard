@@ -24,6 +24,13 @@ export function rainSystems(s: Sample[], dryGapHours: number): RainSystem[] {
   return out.map((c) => ({ ...c, mm: Math.round(c.mm * 10) / 10 }));
 }
 
+/** יבש: לא ירד גשם ב-24 השעות האחרונות ולא צפוי ב-24 הקרובות. בלי תחזית לא קובעים. */
+export function isDry(past: Sample[], forecast: Sample[], now: number): boolean {
+  if (!forecast.some((x) => x.t > now)) return false;
+  const wet = (s: Sample[], from: number, to: number) => s.some((x) => x.t > from && x.t <= to && x.mm >= WET);
+  return !wet(past, now - 86400, now) && !wet(forecast, now, now + 86400);
+}
+
 export const intensity = (mm: number) => (mm < WET ? 'ללא גשם' : mm < 2.5 ? 'קל' : mm < 7.6 ? 'בינוני' : 'חזק');
 
 /** שנת גשם: מתחילה ב-1 בספטמבר. */

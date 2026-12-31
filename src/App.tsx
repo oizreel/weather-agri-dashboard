@@ -6,7 +6,7 @@ import { Header } from './components/Header';
 import { Measured, type RainData } from './components/Measured';
 import { Settings } from './components/Settings';
 import { TenDays } from './components/TenDays';
-import { seasonStartYear, type Daily } from './lib/calc/rain';
+import { isDry, seasonStartYear, type Daily } from './lib/calc/rain';
 import { isoDate, setZone } from './lib/format';
 import { fetchDailyRain, fetchForecast, fetchStationRain, fetchWarnings } from './lib/providers';
 import { DEFAULT_THRESHOLDS, type Place } from './lib/types';
@@ -57,6 +57,10 @@ export default function App() {
   const daily: Daily[] = [...byDate].map(([date, mm]) => ({ date, mm })).sort((a, b) => a.date.localeCompare(b.date));
   const rain: RainData = { station, model, daily, history: history.data, historyError: history.error, loading: fc.loading || current.loading, today, now };
 
+  const forecastRain = fc.data?.hourly.filter((h) => h.precip != null).map((h) => ({ t: h.t, mm: h.precip! })) ?? [];
+  const dry = isDry(station.data?.hours ?? model, forecastRain, now);
+  const radar = <Suspense fallback={<div className="card mut">טוען מפה…</div>}><RadarMap place={place} station={station.data?.station} /></Suspense>;
+
   const toggleFavorite = () => setFavorites(favorites.some((f) => f.id === place.id) ? favorites.filter((f) => f.id !== place.id) : [...favorites, place]);
   const refresh = () => [fc, history, current, station, warnings].forEach((x) => x.reload());
 
@@ -70,9 +74,9 @@ export default function App() {
         {tab === 0 && (
           <>
             <Alerts fc={fc} warnings={warnings} now={now} today={todayIndex} th={th} />
-            <div className="grid gap-3 xl:grid-cols-[300px_minmax(0,1fr)_300px]">
+            <div className={`grid gap-3 ${dry ? 'md:grid-cols-2' : 'xl:grid-cols-[300px_minmax(0,1fr)_300px]'}`}>
               <Current fc={fc} today={todayIndex} lat={place.lat} />
-              <Suspense fallback={<div className="card mut">טוען מפה…</div>}><RadarMap place={place} station={station.data?.station} /></Suspense>
+              {!dry && radar}
               <Measured rain={rain} dryGap={th.dryGap} />
             </div>
             <Suspense fallback={<div className="card mut">טוען גרף…</div>}><Hourly fc={fc} now={now} th={th} /></Suspense>
@@ -80,12 +84,12 @@ export default function App() {
               <TenDays fc={fc} today={todayIndex} />
               <Suspense fallback={<div className="card mut">טוען…</div>}><Wind fc={fc} now={now} th={th} /></Suspense>
             </div>
+            {dry && radar}
           </>
         )}
-        {tab === 1 && <Agri fc={fc} now={now} today={todayIndex} th={th} />}
+        {tab === 1 && <><Agri fc={fc} now={now} today={todayIndex} th={th} /><Settings value={th} onChange={setTh} /></>}
         {tab === 2 && <History rain={rain} dryGap={th.dryGap} />}
       </Suspense>
-      <Settings value={th} onChange={setTh} />
       <div className="text-[13px]">חלק מהנתונים מקורם בשירות המטאורולוגי (שמ״ט). השמ״ט אינו נושא באחריות כלשהי למידע או לשימוש בו, ואינו צד לפרסומו.</div>
       <footer className="mut">נתוני מזג אוויר: <a className="underline" href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) · מכ״ם: <a className="underline" href="https://www.rainviewer.com/">RainViewer</a> · אזהרות: IMS דרך MeteoAlarm (CC BY 4.0) · מפה: © OpenStreetMap. לשימוש אישי בלבד.</footer>
     </div>

@@ -26,11 +26,13 @@ export default function Agri({ fc, now, today, th }: { fc: Loaded<Forecast>; now
     ['סיכון לקרה', frost.level, `מינימום ${num(frost.min, 1)}° ב־7 ימים`, level(frost.level)],
     ['עומס חום', heatLevel, `מורגש מרבי ${num(heat)}°`, level(heatLevel)],
     ['מחלות פטרייתיות', fungal.level, `${fungal.wetHours} שעות לחות ב־72 שעות`, level(fungal.level)],
+    ['לחץ ברומטרי', `${num(d.current.pressure)} hPa`, 'עכשיו', 'var(--ink)'],
+    ['נקודת טל', `${num(d.current.dew, 1)}°`, 'עכשיו', 'var(--ink)'],
   ];
   const balance = d.daily.slice(today, today + 7).map((x) => ({ t: x.t, rain: x.precip, et0: x.et0 }));
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-3">
         {tiles.map(([k, v, n, c]) => <div key={k} className="card !gap-0.5"><span className="mut">{k}</span><b className="text-[22px]" style={{ color: c }}>{v}</b><span className="mut">{n}</span></div>)}
       </div>
       <Card title="חלונות ריסוס, 3 ימים (שעות אור)" kind="forecast" source={`רוח עד ${th.sprayWind} קמ״ש, משבים עד ${th.sprayGust}, ללא גשם ב־${th.sprayDryHours} השעות הבאות, לחות ${th.sprayRhMin}–${th.sprayRhMax}%, טמפ׳ ${th.sprayTempMin}–${th.sprayTempMax}°`} at={fc.at}>

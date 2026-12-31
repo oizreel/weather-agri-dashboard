@@ -1,3 +1,4 @@
+import { isDry } from '../src/lib/calc/rain';
 import { unpack } from '../src/lib/providers/local';
 import { describe, expect, it } from 'vitest';
 import { summarize } from '../src/lib/calc/manual';
@@ -100,5 +101,15 @@ describe('קבצים סטטיים', () => {
     expect(unpack({ generatedAt: 0, data: [] }, 1000, 500)).toEqual([]);
     expect(() => unpack({ generatedAt: 0, data: [] }, 1000, 2000)).toThrow();
     expect(() => unpack({ generatedAt: 0, error: 'x' })).toThrow('x');
+  });
+});
+
+describe('יום יבש', () => {
+  const now = 1_000_000, at = (h: number, mm: number) => ({ t: now + h * 3600, mm });
+  it('יבש רק כשאין גשם 24 שעות לשני הכיוונים', () => {
+    expect(isDry([at(-30, 5)], [at(1, 0), at(30, 5)], now)).toBe(true);
+    expect(isDry([at(-2, 0.5)], [at(1, 0)], now)).toBe(false);
+    expect(isDry([], [at(20, 0.5)], now)).toBe(false);
+    expect(isDry([], [], now)).toBe(false);
   });
 });
