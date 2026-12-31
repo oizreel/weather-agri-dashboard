@@ -57,7 +57,7 @@ export default function App() {
   const model = fc.data?.hourly.filter((h) => h.precip != null && h.t <= now).map((h) => ({ t: h.t, mm: h.precip! })) ?? [];
   if (fc.data) byDate.set(today, model.filter((s) => isoDate(s.t - 1) === today).reduce((a, s) => a + s.mm, 0));
   const daily: Daily[] = [...byDate].map(([date, mm]) => ({ date, mm })).sort((a, b) => a.date.localeCompare(b.date));
-  const rain: RainData = { station, model, daily, history: history.data, historyError: history.error, loading: fc.loading || current.loading, today, now };
+  const rain: RainData = { station, model, daily, history: history.data, past: measuredPast.data, historyError: history.error, loading: fc.loading || current.loading, today, now };
 
   const forecastRain = fc.data?.hourly.filter((h) => h.precip != null).map((h) => ({ t: h.t, mm: h.precip! })) ?? [];
   const phone = useMedia('(max-width: 767px)');
@@ -95,7 +95,7 @@ export default function App() {
           </>
         )}
         {tab === 1 && <><Agri fc={fc} now={now} today={todayIndex} th={th} /><Settings value={th} onChange={setTh} /></>}
-        {tab === 2 && <History rain={rain} dryGap={th.dryGap} placeId={place.id} past={measuredPast.data} />}
+        {tab === 2 && <History rain={rain} dryGap={th.dryGap} placeId={place.id} />}
       </Suspense>
       <div className="text-[13px]">חלק מהנתונים מקורם בשירות המטאורולוגי (שמ״ט). השמ״ט אינו נושא באחריות כלשהי למידע או לשימוש בו, ואינו צד לפרסומו.</div>
       <footer className="mut">נתוני מזג אוויר: <a className="underline" href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) · מכ״ם: <a className="underline" href="https://www.rainviewer.com/">RainViewer</a> · אזהרות: IMS דרך MeteoAlarm (CC BY 4.0) · מפה: © OpenStreetMap. לשימוש אישי בלבד.</footer>

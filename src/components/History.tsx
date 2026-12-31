@@ -4,13 +4,12 @@ import report from '../data/manualRain.json';
 import { climate, covers, periodTotal, rainSystems, seasonStartYear, stationDays } from '../lib/calc/rain';
 import { full, isoDate, num } from '../lib/format';
 import type { RainData } from './Measured';
-import type { StationHistory } from '../lib/types';
 
 const MONTHS = ['ינו׳', 'פבר׳', 'מרץ', 'אפר׳', 'מאי', 'יוני', 'יולי', 'אוג׳', 'ספט׳', 'אוק׳', 'נוב׳', 'דצמ׳'];
 const SEASON = [9, 10, 11, 12, 1, 2, 3, 4, 5];
 
-export default function History({ rain, dryGap, placeId, past }: { rain: RainData; dryGap: number; placeId: string; past?: StationHistory }) {
-  const { history, daily, today, now, station } = rain;
+export default function History({ rain, dryGap, placeId }: { rain: RainData; dryGap: number; placeId: string }) {
+  const { history, daily, today, now, station, past } = rain;
   const st = station.data;
   // דוח תחנה מקומי שהוזן ידנית (קיים רק לירדנה)
   const local = placeId === report.placeId ? report : null;
