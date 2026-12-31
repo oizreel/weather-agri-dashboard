@@ -77,9 +77,11 @@ export default function App() {
         {tab === 0 && (
           <>
             <Alerts fc={fc} warnings={warnings} now={now} today={todayIndex} th={th} />
-            <RainOutlook fc={fc} now={now} th={th} />
             <div className="grid gap-3 xl:grid-cols-[300px_minmax(0,1fr)_300px]">
-              <Current fc={fc} today={todayIndex} lat={place.lat} />
+              <div className="flex flex-col gap-3 min-w-0">
+                <Current fc={fc} today={todayIndex} lat={place.lat} />
+                <RainOutlook fc={fc} now={now} th={th} />
+              </div>
               {!radarLast && radar}
               <Measured rain={rain} dryGap={th.dryGap} />
             </div>

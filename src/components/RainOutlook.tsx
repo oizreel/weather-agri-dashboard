@@ -13,7 +13,7 @@ export function RainOutlook({ fc, now, th }: { fc: Loaded<Forecast>; now: number
     ['בשבוע', `${num(sumBetween(samples, now, now + 7 * 86400))} מ״מ`],
   ];
   return (
-    <Card title="גשם צפוי" kind="forecast" source="Open-Meteo" className="md:max-w-md" {...fc}>
+    <Card title="גשם צפוי" kind="forecast" source="Open-Meteo" className="flex-1" {...fc}>
       {fc.data && (
         <>
           <div>{sums.map(([k, v]) => <div key={k} className="kv"><span className="mut">{k}</span><b>{v}</b></div>)}</div>
