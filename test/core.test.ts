@@ -137,3 +137,12 @@ describe('station history', () => {
 // @ts-expect-error קובץ שרת ללא טיפוסים
 import { toDaily } from '../server/ims.mjs';
 import { stationDays } from '../src/lib/calc/rain';
+
+describe('climate with gaps', () => {
+  it('leaves out a month that is missing more than two days', () => {
+    const season = (y: number, gaps: number) => stationDays({ [`${y}-12`]: Object.fromEntries(Array.from({ length: 31 - gaps }, (_, i) => [String(i + 1).padStart(2, '0'), 1])) });
+    const c = climate([...season(2023, 0), ...season(2024, 5)], '2026-12-31');
+    expect(c.sameMonth).toEqual([{ year: 2023, mm: 31 }]);
+    expect([c.monthAvg[12], c.monthToDateAvg]).toEqual([31, 31]);
+  });
+});

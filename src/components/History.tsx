@@ -75,8 +75,8 @@ export default function History({ rain, dryGap, placeId, past }: { rain: RainDat
       <Card title="מערכות גשם אחרונות" kind={station.data ? 'observation' : 'estimate'} source={station.data ? station.data.station.name : '31 הימים האחרונים, מודל'}>
         {systems.length ? systems.map((s) => <div key={s.start} className="kv"><span className="mut">{full(s.start)} – {full(s.end)}</span><b>{num(s.mm, 1)} מ״מ</b></div>) : <span className="mut">לא זוהו מערכות גשם</span>}
       </Card>
-      {cl && <Card title={`${MONTHS[month - 1]} עד ה־${Number(today.slice(8))} בחודש, לפי שנה (מ״מ)`} kind={measuredAvg ? 'observation' : 'estimate'} className="xl:col-span-3" source={[measuredAvg ? `מדידות תחנת ${past!.station.name} (שמ״ט), ${past!.station.distanceKm} ק״מ · עונה עם 10 ימים חסרים או יותר אינה מוצגת` : 'כל השנים לפי מודל, כדי להשוות באותה שיטה',
-          `ממוצע לאותו טווח (${cl.seasons} עונות): ${num(cl.monthToDateAvg)} מ״מ`, `השנה: ${thisValue != null ? `${num(thisValue, 1)} מ״מ` : 'חסרים נתונים'}`,
+      {cl && <Card title={`${MONTHS[month - 1]} עד ה־${Number(today.slice(8))} בחודש, לפי שנה (מ״מ)`} kind={measuredAvg ? 'observation' : 'estimate'} className="xl:col-span-3" source={[measuredAvg ? `מדידות תחנת ${past!.station.name} (שמ״ט), ${past!.station.distanceKm} ק״מ · שנה שחסרים בה נתונים אינה מוצגת` : 'כל השנים לפי מודל, כדי להשוות באותה שיטה',
+          `ממוצע לאותו טווח (${cl.sameMonth.length} שנים): ${num(cl.monthToDateAvg)} מ״מ`, `השנה: ${thisValue != null ? `${num(thisValue, 1)} מ״מ` : 'חסרים נתונים'}`,
           past?.pending ? `${past.pending} חודשים עוד בהשלמה` : ''].filter(Boolean).join(' · ')}>
         {chart(years, 'year', <Bar dataKey="mm" name="מ״מ" fill="var(--rain)" radius={[3, 3, 0, 0]} isAnimationActive={false} />)}
       </Card>}

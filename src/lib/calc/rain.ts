@@ -63,24 +63,31 @@ export function climate(history: Daily[], today: string): Climate {
   const md = today.slice(5);
   const key = (d: string) => `${seasonStartYear(d + '')}`;
   const order = (mmdd: string) => (mmdd >= '09-01' ? '0' : '1') + mmdd;
-  const seasons = new Map<string, { months: Record<number, number>; toDate: number; monthToDate: number; missing: number }>();
+  const seasons = new Map<string, { months: Record<number, number>; gaps: Record<number, number>; toDate: number; monthToDate: number; monthToDateGaps: number; missing: number }>();
   for (const d of history) {
     if (seasonStartYear(d.date) >= current) continue;
-    const s = seasons.get(key(d.date)) ?? { months: {}, toDate: 0, monthToDate: 0, missing: 0 };
+    const s = seasons.get(key(d.date)) ?? { months: {}, gaps: {}, toDate: 0, monthToDate: 0, monthToDateGaps: 0, missing: 0 };
     seasons.set(key(d.date), s);
-    if (d.mm == null) { s.missing++; continue; }
     const m = Number(d.date.slice(5, 7));
+    if (d.mm == null) {
+      s.missing++;
+      s.gaps[m] = (s.gaps[m] ?? 0) + 1;
+      if (m === month && d.date.slice(5) <= md) s.monthToDateGaps++;
+      continue;
+    }
     s.months[m] = (s.months[m] ?? 0) + d.mm;
     if (order(d.date.slice(5)) <= order(md)) s.toDate += d.mm;
     if (m === month && d.date.slice(5) <= md) s.monthToDate += d.mm;
   }
   const full = [...seasons.entries()].filter(([, s]) => s.missing < 10);
-  const mean = (f: (s: (typeof full)[number][1]) => number) => (full.length ? Math.round((full.reduce((a, [, s]) => a + f(s), 0) / full.length) * 10) / 10 : 0);
+  const mean = (f: (s: (typeof full)[number][1]) => number, rows = full) => (rows.length ? Math.round((rows.reduce((a, [, s]) => a + f(s), 0) / rows.length) * 10) / 10 : 0);
+  // חודש שחסרים בו יותר מיומיים היה נראה יבש מדי, ולכן לא נספר
+  const monthFull = full.filter(([, s]) => s.monthToDateGaps <= 2);
   return {
     seasons: full.length,
-    monthAvg: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [i + 1, mean((s) => s.months[i + 1] ?? 0)])),
-    monthToDateAvg: mean((s) => s.monthToDate), seasonToDateAvg: mean((s) => s.toDate),
-    sameMonth: full.map(([y, s]) => ({ year: Number(y) + (month >= 9 ? 0 : 1), mm: Math.round(s.monthToDate) })),
+    monthAvg: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [i + 1, mean((s) => s.months[i + 1] ?? 0, full.filter(([, s]) => (s.gaps[i + 1] ?? 0) <= 2))])),
+    monthToDateAvg: mean((s) => s.monthToDate, monthFull), seasonToDateAvg: mean((s) => s.toDate),
+    sameMonth: monthFull.map(([y, s]) => ({ year: Number(y) + (month >= 9 ? 0 : 1), mm: Math.round(s.monthToDate) })),
   };
 }
 
