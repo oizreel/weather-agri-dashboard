@@ -3,7 +3,7 @@ import { unpack } from '../src/lib/providers/local';
 import { describe, expect, it } from 'vitest';
 import { summarize } from '../src/lib/calc/manual';
 import { lastLight } from '../src/lib/calc/sun';
-import { climate, covers, rainSystems, sumBetween } from '../src/lib/calc/rain';
+import { periodTotal, climate, covers, rainSystems, sumBetween } from '../src/lib/calc/rain';
 import { sprayProblems, irrigation } from '../src/lib/calc/agri';
 import { parseForecast } from '../src/lib/providers/openMeteo';
 import { DEFAULT_THRESHOLDS, type Day, type Hour } from '../src/lib/types';
@@ -111,5 +111,13 @@ describe('יום יבש', () => {
     expect(isDry([at(-2, 0.5)], [at(1, 0)], now)).toBe(false);
     expect(isDry([], [at(20, 0.5)], now)).toBe(false);
     expect(isDry([], [], now)).toBe(false);
+  });
+});
+
+describe('periodTotal', () => {
+  it('sums one month and returns null when nothing was measured', () => {
+    const rows = [{ date: '2026-11-01', mm: 2 }, { date: '2026-11-02', mm: 0 }, { date: '2026-12-01', mm: null }];
+    expect(periodTotal(rows, '2026-11')).toBe(2);
+    expect(periodTotal(rows, '2026-12')).toBeNull();
   });
 });

@@ -1,28 +1,45 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Card } from './Card';
-import { climate, covers, rainSystems, seasonStartYear } from '../lib/calc/rain';
-import { full, num } from '../lib/format';
+import report from '../data/manualRain.json';
+import { climate, covers, periodTotal, rainSystems, seasonStartYear } from '../lib/calc/rain';
+import { full, isoDate, num } from '../lib/format';
 import type { RainData } from './Measured';
 
 const MONTHS = ['ינו׳', 'פבר׳', 'מרץ', 'אפר׳', 'מאי', 'יוני', 'יולי', 'אוג׳', 'ספט׳', 'אוק׳', 'נוב׳', 'דצמ׳'];
 const SEASON = [9, 10, 11, 12, 1, 2, 3, 4, 5];
 
-export default function History({ rain, dryGap }: { rain: RainData; dryGap: number }) {
+export default function History({ rain, dryGap, placeId }: { rain: RainData; dryGap: number; placeId: string }) {
   const { history, daily, today, now, station } = rain;
-  if (!history) return <Card title="נתונים היסטוריים" loading={!rain.historyError} error={rain.historyError} />;
-  const cl = climate(history, today);
+  const st = station.data;
+  // דוח תחנה מקומי שהוזן ידנית (קיים רק לירדנה)
+  const local = placeId === report.placeId ? report : null;
+  if (!history && !st && !local) return <Card title="נתונים היסטוריים" loading={!rain.historyError} error={rain.historyError} />;
+  const cl = history && climate(history, today);
   const season = seasonStartYear(today);
+  // t = סוף השעה, ולכן שיוך היום לפי שנייה לפני
+  const stationRows = st?.hours.map((h) => ({ date: isoDate(h.t - 1), mm: h.mm })) ?? [];
   const months = SEASON.map((m) => {
     const prefix = `${m >= 9 ? season : season + 1}-${String(m).padStart(2, '0')}`;
-    const rows = daily.filter((d) => d.date.startsWith(prefix) && d.date <= today);
     const monthEnd = new Date(Date.UTC(Number(prefix.slice(0, 4)), m, 0)).toISOString().slice(0, 10);
-    const whole = covers(daily, `${prefix}-01`, monthEnd < today ? monthEnd : today);
-    return { name: MONTHS[m - 1], current: rows.length && whole ? Math.round(rows.reduce((a, d) => a + (d.mm ?? 0), 0)) : null, avg: Math.round(cl.monthAvg[m]) };
+    const started = `${prefix}-01` <= today;
+    const whole = started && covers(daily, `${prefix}-01`, monthEnd < today ? monthEnd : today);
+    return {
+      name: MONTHS[m - 1],
+      local: local ? periodTotal(local.days, prefix) : null,
+      station: periodTotal(stationRows, prefix),
+      model: !st && !local && whole ? periodTotal(daily.filter((d) => d.date <= today), prefix) : null,
+      avg: cl ? Math.round(cl.monthAvg[m]) : null,
+    };
   });
+  const measured = !!(st || local);
+  const lastLocal = local?.days.at(-1) as { date: string; asOf?: string } | undefined;
+  const dm = (date: string) => `${Number(date.slice(8))}.${Number(date.slice(5, 7))}`;
   const month = Number(today.slice(5, 7));
-  const thisMonth = daily.filter((d) => d.date.startsWith(today.slice(0, 7)) && d.date <= today).reduce((a, d) => a + (d.mm ?? 0), 0);
-  const monthKnown = covers(daily, `${today.slice(0, 7)}-01`, today);
-  const years = [...cl.sameMonth.slice(-15), ...(monthKnown ? [{ year: Number(today.slice(0, 4)), mm: Math.round(thisMonth) }] : [])];
+  const thisPrefix = today.slice(0, 7);
+  const thisMonth = periodTotal(daily.filter((d) => d.date <= today), thisPrefix) ?? 0;
+  const monthKnown = covers(daily, `${thisPrefix}-01`, today);
+  const years = cl ? [...cl.sameMonth.slice(-15), ...(monthKnown ? [{ year: Number(today.slice(0, 4)), mm: Math.round(thisMonth) }] : [])] : [];
+  const stationMonth = periodTotal(stationRows, thisPrefix);
   const series = station.data ? station.data.hours : rain.model;
   const systems = rainSystems(series.filter((x) => x.t <= now), dryGap).filter((s) => s.mm >= 1).slice(-8).reverse();
   const chart = (data: object[], x: string, bars: React.ReactNode) => (
@@ -33,16 +50,28 @@ export default function History({ rain, dryGap }: { rain: RainData; dryGap: numb
   );
   return (
     <div className="grid xl:grid-cols-3 gap-3">
-      <Card title={`גשם חודשי: ${season}/${(season + 1) % 100} מול ממוצע (מ״מ)`} kind="estimate" className="xl:col-span-2" source={`ניתוח לאחור Open-Meteo, ממוצע ${cl.seasons} עונות. אינו מדידת תחנה.`}>
-        {chart(months, 'name', <><Bar dataKey="current" name="העונה" fill="var(--rain)" radius={[3, 3, 0, 0]} isAnimationActive={false} /><Bar dataKey="avg" name="ממוצע (חודש מלא)" fill="var(--mut)" fillOpacity={0.45} radius={[3, 3, 0, 0]} isAnimationActive={false} /></>)}
-        <span className="mut"><b style={{ color: 'var(--rain)' }}>■</b> העונה (החודש הנוכחי חלקי) <b>■</b> ממוצע חודש מלא</span>
+      <Card title={`גשם חודשי: ${season}/${(season + 1) % 100} מול ממוצע (מ״מ)`} kind={measured ? 'observation' : 'estimate'} className="xl:col-span-2"
+        source={[st ? `מדידה: תחנת ${st.station.name} (שמ״ט), ${st.station.distanceKm} ק״מ` : '', cl ? `ממוצע: מודל Open-Meteo, ${cl.seasons} עונות` : 'הממוצע הרב־שנתי אינו זמין כרגע'].filter(Boolean).join(' · ')}>
+        {chart(months, 'name', <>
+          {local && <Bar dataKey="local" name={local.station} fill="var(--rain)" radius={[3, 3, 0, 0]} isAnimationActive={false} />}
+          {st && <Bar dataKey="station" name={`תחנת ${st.station.name}`} fill={local ? 'var(--wind)' : 'var(--rain)'} radius={[3, 3, 0, 0]} isAnimationActive={false} />}
+          {!measured && <Bar dataKey="model" name="העונה (מודל)" fill="var(--rain)" radius={[3, 3, 0, 0]} isAnimationActive={false} />}
+          <Bar dataKey="avg" name="ממוצע חודש מלא (מודל)" fill="var(--mut)" fillOpacity={0.45} radius={[3, 3, 0, 0]} isAnimationActive={false} />
+        </>)}
+        <span className="mut">
+          {local && <><b style={{ color: 'var(--rain)' }}>■</b> {local.station} (דוח ידני) </>}
+          {st && <><b style={{ color: local ? 'var(--wind)' : 'var(--rain)' }}>■</b> תחנת {st.station.name} </>}
+          {!measured && <><b style={{ color: 'var(--rain)' }}>■</b> העונה, אומדן מודל </>}
+          {cl && <><b>■</b> ממוצע חודש מלא (מודל). </>}החודש הנוכחי חלקי.
+        </span>
+        {local && lastLocal && <span className="mut">דוח {local.station}: מ־1.10 עד {dm(lastLocal.date)}{lastLocal.asOf ? ` בשעה ${lastLocal.asOf}` : ''}, ואינו מתעדכן אוטומטית. מקור: משרד החקלאות וביטחון המזון, שאינו אחראי לנתונים.</span>}
       </Card>
       <Card title="מערכות גשם אחרונות" kind={station.data ? 'observation' : 'estimate'} source={station.data ? station.data.station.name : '31 הימים האחרונים, מודל'}>
         {systems.length ? systems.map((s) => <div key={s.start} className="kv"><span className="mut">{full(s.start)} – {full(s.end)}</span><b>{num(s.mm, 1)} מ״מ</b></div>) : <span className="mut">לא זוהו מערכות גשם</span>}
       </Card>
-      <Card title={`${MONTHS[month - 1]} עד ה־${Number(today.slice(8))} בחודש, לפי שנה (מ״מ)`} kind="estimate" className="xl:col-span-3" source={`ממוצע לאותו טווח: ${num(cl.monthToDateAvg)} מ״מ · השנה: ${monthKnown ? `${num(thisMonth)} מ״מ` : 'חסרים נתונים'}`}>
+      {cl && <Card title={`${MONTHS[month - 1]} עד ה־${Number(today.slice(8))} בחודש, לפי שנה (מ״מ)`} kind="estimate" className="xl:col-span-3" source={`כל השנים לפי מודל, כדי להשוות באותה שיטה · ממוצע לאותו טווח: ${num(cl.monthToDateAvg)} מ״מ · השנה: ${monthKnown ? `${num(thisMonth)} מ״מ` : 'חסרים נתונים'}${st && stationMonth != null ? ` (בתחנת ${st.station.name} נמדדו ${num(stationMonth, 1)} מ״מ)` : ''}`}>
         {chart(years, 'year', <Bar dataKey="mm" name="מ״מ" fill="var(--rain)" radius={[3, 3, 0, 0]} isAnimationActive={false} />)}
-      </Card>
+      </Card>}
     </div>
   );
 }

@@ -83,3 +83,9 @@ export function climate(history: Daily[], today: string): Climate {
     sameMonth: full.map(([y, s]) => ({ year: Number(y) + (month >= 9 ? 0 : 1), mm: Math.round(s.monthToDate) })),
   };
 }
+
+/** סכום לתקופה (YYYY-MM) מתוך רשומות יומיות או שעתיות; null כשאין אף מדידה, כדי לא להציג אפס. */
+export function periodTotal(rows: { date: string; mm: number | null }[], prefix: string): number | null {
+  const hit = rows.filter((r) => r.date.startsWith(prefix) && r.mm != null);
+  return hit.length ? Math.round(hit.reduce((a, r) => a + r.mm!, 0) * 10) / 10 : null;
+}
