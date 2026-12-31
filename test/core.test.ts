@@ -1,3 +1,4 @@
+import { unpack } from '../src/lib/providers/local';
 import { describe, expect, it } from 'vitest';
 import { summarize } from '../src/lib/calc/manual';
 import { lastLight } from '../src/lib/calc/sun';
@@ -91,5 +92,13 @@ describe('summarize manual readings', () => {
     const s = summarize([{ date: '2026-11-01', mm: 2, missing: 1 }, { date: '2026-10-30', mm: 5 }, { date: '2026-11-02', mm: 0 }], { '2026-10-30': 'x' });
     expect(s.months.map((m) => [m.month, m.mm])).toEqual([['2026-10', 5], ['2026-11', 2]]);
     expect([s.total, s.suspect, s.gaps, s.missing, s.rainy.length]).toEqual([7, 5, 1, 1, 2]);
+  });
+});
+
+describe('קבצים סטטיים', () => {
+  it('דוחה נתון ישן או חסר', () => {
+    expect(unpack({ generatedAt: 0, data: [] }, 1000, 500)).toEqual([]);
+    expect(() => unpack({ generatedAt: 0, data: [] }, 1000, 2000)).toThrow();
+    expect(() => unpack({ generatedAt: 0, error: 'x' })).toThrow('x');
   });
 });

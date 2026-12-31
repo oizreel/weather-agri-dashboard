@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # משיכת נתוני תחנה ואזהרות. GitHub עלול לאחר בהרצה
+    - cron: '7,37 * * * *'
 
 permissions:
   contents: read
@@ -32,6 +35,10 @@ jobs:
         env:
           BASE_PATH: /weather-agri-dashboard/
           VITE_STATIC: '1'
+      - run: node scripts/fetch_data.mjs
+        env:
+          IMS_TOKEN: ${{ secrets.IMS_TOKEN }}
+          PUBLISHED_URL: https://oizreel.github.io/weather-agri-dashboard/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
