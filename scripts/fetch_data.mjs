@@ -1,6 +1,6 @@
 /** מושך נתוני תחנה ואזהרות לקבצים סטטיים (במקום השרת). מריצים אחרי build. */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { stationRain } from '../server/ims.mjs';
+import { stationHistory, stationRain } from '../server/ims.mjs';
 import { warnings } from '../server/warnings.mjs';
 
 const places = JSON.parse(await readFile(new URL('../src/data/places.json', import.meta.url), 'utf8'));
@@ -33,7 +33,17 @@ async function save(name, load) {
 }
 
 await mkdir(out, { recursive: true });
+// תקציב משותף להשלמת ההיסטוריה, כדי שהפרסום לא יתארך
+const deadline = Date.now() + 6 * 60_000;
 for (const p of places) {
   await save(`rain-${p.id}.json`, () => stationRain(p.lat, p.lon, seasonStart));
   await save(`warnings-${p.id}.json`, () => warnings(p.lat, p.lon));
+  const name = `history-${p.id}.json`;
+  const before = (await previous(name))?.data;
+  await save(name, async () => {
+    const h = await stationHistory(p.lat, p.lon, seasonStart, before, { deadline });
+    const days = Object.values(h.months).reduce((a, m) => a + Object.keys(m).length, 0);
+    console.log(`${name}: ${h.station.name}, ${days} days, ${h.pending} months pending`);
+    return h;
+  });
 }

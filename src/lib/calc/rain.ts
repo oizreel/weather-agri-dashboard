@@ -89,3 +89,14 @@ export function periodTotal(rows: { date: string; mm: number | null }[], prefix:
   const hit = rows.filter((r) => r.date.startsWith(prefix) && r.mm != null);
   return hit.length ? Math.round(hit.reduce((a, r) => a + r.mm!, 0) * 10) / 10 : null;
 }
+
+/** היסטוריית תחנה → רשומות יומיות לעונות (ספטמבר–מאי); יום בלי מדידה הוא null. */
+export function stationDays(months: Record<string, Record<string, number>>): Daily[] {
+  return Object.entries(months).sort(([a], [b]) => a.localeCompare(b)).flatMap(([month, days]) => {
+    const [y, m] = month.split('-').map(Number);
+    return Array.from({ length: new Date(Date.UTC(y, m, 0)).getUTCDate() }, (_, i) => {
+      const d = String(i + 1).padStart(2, '0');
+      return { date: `${month}-${d}`, mm: days[d] ?? null };
+    });
+  });
+}

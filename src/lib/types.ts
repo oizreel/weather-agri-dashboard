@@ -40,3 +40,5 @@ export const DEFAULT_THRESHOLDS: Thresholds = {
   rain24: 10, gust: 40, frost: 2, heat: 38, dryGap: 12,
   sprayWind: 15, sprayGust: 25, sprayRhMin: 40, sprayRhMax: 90, sprayTempMin: 8, sprayTempMax: 28, sprayDryHours: 6,
 };
+
+export interface StationHistory { station: { name: string; distanceKm: number }; months: Record<string, Record<string, number>>; pending: number }

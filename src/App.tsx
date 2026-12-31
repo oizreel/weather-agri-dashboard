@@ -9,7 +9,7 @@ import { Settings } from './components/Settings';
 import { TenDays } from './components/TenDays';
 import { isDry, seasonStartYear, type Daily } from './lib/calc/rain';
 import { isoDate, setZone } from './lib/format';
-import { fetchDailyRain, fetchForecast, fetchStationRain, fetchWarnings } from './lib/providers';
+import { fetchDailyRain, fetchForecast, fetchStationHistory, fetchStationRain, fetchWarnings } from './lib/providers';
 import { DEFAULT_THRESHOLDS, type Place } from './lib/types';
 import { useData, useMedia, useStored } from './lib/useData';
 
@@ -48,6 +48,7 @@ export default function App() {
   const current = useData(until >= `${season}-09-01` ? `season:${place.id}:${season}` : null, 6 * 3600_000, () => fetchDailyRain(place, `${season}-09-01`, until));
   const seasonStart = `${season}-09-01`;
   const station = useData(`ims:${place.id}:${season}`, 10 * 60_000, () => fetchStationRain(place, seasonStart));
+  const measuredPast = useData(`imshist:${place.id}:${season}`, 3600_000, () => fetchStationHistory(place));
   const warnings = useData(`warn:${place.id}`, 10 * 60_000, () => fetchWarnings(place));
 
   const byDate = new Map<string, number | null>((current.data ?? []).map((d) => [d.date, d.mm]));
@@ -65,7 +66,7 @@ export default function App() {
   const radar = <Suspense fallback={<div className="card mut">טוען מפה…</div>}><RadarMap place={place} station={station.data?.station} /></Suspense>;
 
   const toggleFavorite = () => setFavorites(favorites.some((f) => f.id === place.id) ? favorites.filter((f) => f.id !== place.id) : [...favorites, place]);
-  const refresh = () => [fc, history, current, station, warnings].forEach((x) => x.reload());
+  const refresh = () => [fc, history, current, station, measuredPast, warnings].forEach((x) => x.reload());
 
   return (
     <div className="max-w-[1500px] mx-auto p-3 sm:p-4 flex flex-col gap-3">
@@ -94,7 +95,7 @@ export default function App() {
           </>
         )}
         {tab === 1 && <><Agri fc={fc} now={now} today={todayIndex} th={th} /><Settings value={th} onChange={setTh} /></>}
-        {tab === 2 && <History rain={rain} dryGap={th.dryGap} placeId={place.id} />}
+        {tab === 2 && <History rain={rain} dryGap={th.dryGap} placeId={place.id} past={measuredPast.data} />}
       </Suspense>
       <div className="text-[13px]">חלק מהנתונים מקורם בשירות המטאורולוגי (שמ״ט). השמ״ט אינו נושא באחריות כלשהי למידע או לשימוש בו, ואינו צד לפרסומו.</div>
       <footer className="mut">נתוני מזג אוויר: <a className="underline" href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) · מכ״ם: <a className="underline" href="https://www.rainviewer.com/">RainViewer</a> · אזהרות: IMS דרך MeteoAlarm (CC BY 4.0) · מפה: © OpenStreetMap. לשימוש אישי בלבד.</footer>

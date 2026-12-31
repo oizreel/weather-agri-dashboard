@@ -67,3 +67,47 @@ export async function stationRain(lat, lon, from) {
   const { channel, ...station } = st;
   return { station, hours, updatedAt: hours.at(-1).t, from: Date.parse(from) / 1000, complete };
 }
+
+/** יום נחשב מדוד רק אם יש בו לפחות 90% מדגימות 10 הדקות; אחרת הוא חסר, לא יבש. */
+export function toDaily(rows) {
+  const days = new Map();
+  for (const r of rows) {
+    const c = r.channels?.find((x) => x.name === 'Rain');
+    if (!c || c.valid === false || c.status !== 1 || !(c.value >= 0)) continue;
+    const day = r.datetime.slice(8, 10);
+    const d = days.get(day) ?? { n: 0, mm: 0 };
+    days.set(day, d);
+    d.n++; d.mm += c.value;
+  }
+  return Object.fromEntries([...days].filter(([, d]) => d.n >= 130).sort().map(([k, d]) => [k, Math.round(d.mm * 10) / 10]));
+}
+
+/**
+ * חודשי ספטמבר–מאי של `seasons` העונות שהסתיימו, כסכומים יומיים.
+ * חודש שכבר נמשך לא נמשך שוב; מה שלא הספיק עד deadline יושלם בריצה הבאה.
+ */
+export async function stationHistory(lat, lon, seasonStart, previous, { seasons = 15, deadline = Infinity, pause = 300 } = {}) {
+  if (!process.env.IMS_TOKEN) throw new Error('לא הוגדר טוקן IMS');
+  if (Date.now() - stations.at > 24 * 3600_000) stations = { at: Date.now(), list: await api('/stations') };
+  const st = nearest(stations.list, lat, lon, Number(process.env.IMS_STATION_ID) || undefined);
+  if (!st) throw new Error('לא נמצאה תחנה פעילה עם מד גשם');
+  const months = previous?.station?.id === st.id ? { ...previous.months } : {};
+  const first = Number(seasonStart.slice(0, 4));
+  let pending = 0, failed = 0;
+  for (let season = first - 1; season >= first - seasons; season--) {
+    for (const m of [9, 10, 11, 12, 1, 2, 3, 4, 5]) {
+      const y = m >= 9 ? season : season + 1, mm = String(m).padStart(2, '0');
+      const key = `${y}-${mm}`;
+      if (months[key]) continue;
+      // אחרי כמה כשלונות רצופים אין טעם להמשיך להעמיס על המקור
+      if (Date.now() > deadline || failed >= 5) { pending++; continue; }
+      try {
+        months[key] = toDaily((await api(`/stations/${st.id}/data/${st.channel}/monthly/${y}/${mm}`)).data ?? []);
+        failed = 0;
+      } catch (e) { pending++; failed++; console.log(`${st.name} ${key}: ${e.message}`); }
+      await new Promise((r) => setTimeout(r, pause));
+    }
+  }
+  const { channel, ...station } = st;
+  return { station, months, pending };
+}

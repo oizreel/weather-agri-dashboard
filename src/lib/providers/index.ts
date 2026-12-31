@@ -3,4 +3,4 @@ export { fetchForecast, fetchDailyRain, searchPlaces, fetchRainGrid } from './op
 export type { Grid } from './openMeteo';
 export { fetchRadar } from './rainViewer';
 export type { RadarFrame } from './rainViewer';
-export { fetchWarnings, fetchStationRain } from './local';
+export { fetchWarnings, fetchStationRain, fetchStationHistory } from './local';

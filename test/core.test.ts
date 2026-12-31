@@ -121,3 +121,19 @@ describe('periodTotal', () => {
     expect(periodTotal(rows, '2026-12')).toBeNull();
   });
 });
+
+describe('station history', () => {
+  it('keeps only days with nearly all samples and treats the rest as missing', () => {
+    const row = (day: string, i: number, value: number) => ({ datetime: `2025-11-${day}T${String(i).padStart(3, '0')}`, channels: [{ name: 'Rain', valid: true, status: 1, value }] });
+    const rows = [...Array.from({ length: 144 }, (_, i) => row('01', i, i < 2 ? 1.5 : 0)), ...Array.from({ length: 50 }, (_, i) => row('02', i, 0))];
+    const month = toDaily(rows);
+    expect(month).toEqual({ '01': 3 });
+    const days = stationDays({ '2025-11': month });
+    expect(days).toHaveLength(30);
+    expect(days.slice(0, 2)).toEqual([{ date: '2025-11-01', mm: 3 }, { date: '2025-11-02', mm: null }]);
+  });
+});
+
+// @ts-expect-error קובץ שרת ללא טיפוסים
+import { toDaily } from '../server/ims.mjs';
+import { stationDays } from '../src/lib/calc/rain';
