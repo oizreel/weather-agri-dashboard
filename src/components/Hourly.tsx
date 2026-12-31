@@ -1,18 +1,15 @@
 import { useState } from 'react';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Card } from './Card';
-import { intensity, rainSystems, sumBetween, WET } from '../lib/calc/rain';
+import { intensity } from '../lib/calc/rain';
 import { full, hhmm, num } from '../lib/format';
 import type { Loaded } from '../lib/useData';
-import type { Forecast, Thresholds } from '../lib/types';
+import type { Forecast } from '../lib/types';
 
-export function Hourly({ fc, now, th }: { fc: Loaded<Forecast>; now: number; th: Thresholds }) {
+export function Hourly({ fc, now }: { fc: Loaded<Forecast>; now: number }) {
   const [table, setTable] = useState(false);
   const all = fc.data?.hourly ?? [];
   const next = all.filter((h) => h.t > now).slice(0, 48);
-  const samples = all.filter((h) => h.precip != null).map((h) => ({ t: h.t, mm: h.precip! }));
-  const coming = rainSystems(samples, th.dryGap).find((s) => s.end > now && s.mm >= 0.2);
-  const week = sumBetween(samples, now, now + 7 * 86400);
   const axis = <XAxis dataKey="t" reversed tickFormatter={hhmm} interval={5} stroke="var(--line)" />;
   const tip = (
     <Tooltip content={({ active, payload }) => {
@@ -36,14 +33,6 @@ export function Hourly({ fc, now, th }: { fc: Loaded<Forecast>; now: number; th:
           {chart('כמות גשם (מ״מ לשעה)', 120, <BarChart data={next} syncId="h"><CartesianGrid stroke="var(--line)" vertical={false} />{axis}<YAxis orientation="right" width={32} domain={[0, (max: number) => Math.max(2, Math.ceil(max))]} stroke="var(--line)" />{tip}<Bar dataKey="precip" fill="var(--rain)" radius={[4, 4, 0, 0]} isAnimationActive={false} /></BarChart>)}
           {chart('הסתברות לגשם (%)', 100, <BarChart data={next} syncId="h">{axis}<YAxis orientation="right" width={32} domain={[0, 100]} ticks={[0, 50, 100]} stroke="var(--line)" />{tip}<Bar dataKey="prob" fill="var(--rain)" fillOpacity={0.55} radius={[3, 3, 0, 0]} isAnimationActive={false} /></BarChart>)}
         </>
-      )}
-      {next.length > 0 && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-          {[['גשם צפוי ב־24 שעות', `${num(sumBetween(samples, now, now + 86400), 1)} מ״מ`], ['ב־48 שעות', `${num(sumBetween(samples, now, now + 2 * 86400), 1)} מ״מ`], ['בשבוע', `${num(week)} מ״מ`],
-            ['הגשם הבא (משוער)', coming ? `${coming.start <= now ? 'כעת' : full(coming.start)} – ${full(coming.end)} · ${num(coming.mm, 1)} מ״מ${samples.some((x) => x.t > coming.start && x.t <= coming.end && x.mm < WET) ? ', לסירוגין' : ''}` : `לא צפוי (${WET} מ״מ ומעלה)`]].map(([k, v]) => (
-            <div key={k} className="tile"><span className="mut">{k}</span><b className="text-base">{v}</b></div>
-          ))}
-        </div>
       )}
     </Card>
   );

@@ -4,6 +4,7 @@ import { Alerts } from './components/Alerts';
 import { Current } from './components/Current';
 import { Header } from './components/Header';
 import { Measured, type RainData } from './components/Measured';
+import { RainOutlook } from './components/RainOutlook';
 import { Settings } from './components/Settings';
 import { TenDays } from './components/TenDays';
 import { isDry, seasonStartYear, type Daily } from './lib/calc/rain';
@@ -76,12 +77,13 @@ export default function App() {
         {tab === 0 && (
           <>
             <Alerts fc={fc} warnings={warnings} now={now} today={todayIndex} th={th} />
+            <RainOutlook fc={fc} now={now} th={th} />
             <div className="grid gap-3 xl:grid-cols-[300px_minmax(0,1fr)_300px]">
               <Current fc={fc} today={todayIndex} lat={place.lat} />
               {!radarLast && radar}
               <Measured rain={rain} dryGap={th.dryGap} />
             </div>
-            <Suspense fallback={<div className="card mut">טוען גרף…</div>}><Hourly fc={fc} now={now} th={th} /></Suspense>
+            <Suspense fallback={<div className="card mut">טוען גרף…</div>}><Hourly fc={fc} now={now} /></Suspense>
             <div className="grid gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
               <TenDays fc={fc} today={todayIndex} />
               <Suspense fallback={<div className="card mut">טוען…</div>}><Wind fc={fc} now={now} th={th} /></Suspense>
