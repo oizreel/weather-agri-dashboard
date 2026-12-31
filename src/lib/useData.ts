@@ -37,3 +37,13 @@ export function useStored<T>(key: string, initial: T) {
   useEffect(() => { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* מצב פרטי */ } }, [key, v]);
   return [v, set] as const;
 }
+
+export function useMedia(query: string) {
+  const [match, set] = useState(() => matchMedia(query).matches);
+  useEffect(() => {
+    const m = matchMedia(query), on = () => set(m.matches);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, [query]);
+  return match;
+}

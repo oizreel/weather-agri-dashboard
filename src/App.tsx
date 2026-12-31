@@ -10,7 +10,7 @@ import { isDry, seasonStartYear, type Daily } from './lib/calc/rain';
 import { isoDate, setZone } from './lib/format';
 import { fetchDailyRain, fetchForecast, fetchStationRain, fetchWarnings } from './lib/providers';
 import { DEFAULT_THRESHOLDS, type Place } from './lib/types';
-import { useData, useStored } from './lib/useData';
+import { useData, useMedia, useStored } from './lib/useData';
 
 const Hourly = lazy(() => import('./components/Hourly').then((m) => ({ default: m.Hourly })));
 const Wind = lazy(() => import('./components/Wind').then((m) => ({ default: m.Wind })));
@@ -58,7 +58,9 @@ export default function App() {
   const rain: RainData = { station, model, daily, history: history.data, historyError: history.error, loading: fc.loading || current.loading, today, now };
 
   const forecastRain = fc.data?.hourly.filter((h) => h.precip != null).map((h) => ({ t: h.t, mm: h.precip! })) ?? [];
-  const dry = isDry(station.data?.hours ?? model, forecastRain, now);
+  const phone = useMedia('(max-width: 767px)');
+  // רק בטלפון: ביום יבש המכ״ם יורד לתחתית
+  const radarLast = phone && isDry(station.data?.hours ?? model, forecastRain, now);
   const radar = <Suspense fallback={<div className="card mut">טוען מפה…</div>}><RadarMap place={place} station={station.data?.station} /></Suspense>;
 
   const toggleFavorite = () => setFavorites(favorites.some((f) => f.id === place.id) ? favorites.filter((f) => f.id !== place.id) : [...favorites, place]);
@@ -74,9 +76,9 @@ export default function App() {
         {tab === 0 && (
           <>
             <Alerts fc={fc} warnings={warnings} now={now} today={todayIndex} th={th} />
-            <div className={`grid gap-3 ${dry ? 'md:grid-cols-2' : 'xl:grid-cols-[300px_minmax(0,1fr)_300px]'}`}>
+            <div className="grid gap-3 xl:grid-cols-[300px_minmax(0,1fr)_300px]">
               <Current fc={fc} today={todayIndex} lat={place.lat} />
-              {!dry && radar}
+              {!radarLast && radar}
               <Measured rain={rain} dryGap={th.dryGap} />
             </div>
             <Suspense fallback={<div className="card mut">טוען גרף…</div>}><Hourly fc={fc} now={now} th={th} /></Suspense>
@@ -84,7 +86,7 @@ export default function App() {
               <TenDays fc={fc} today={todayIndex} />
               <Suspense fallback={<div className="card mut">טוען…</div>}><Wind fc={fc} now={now} th={th} /></Suspense>
             </div>
-            {dry && radar}
+            {radarLast && radar}
           </>
         )}
         {tab === 1 && <><Agri fc={fc} now={now} today={todayIndex} th={th} /><Settings value={th} onChange={setTh} /></>}
